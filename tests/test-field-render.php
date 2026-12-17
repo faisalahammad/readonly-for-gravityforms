@@ -38,7 +38,10 @@ class Test_RFGF_Field_Render extends TestCase {
 	 * @return string
 	 */
 	private function render( $content, $field ) {
-		return $this->render->enforce_readonly( $content, $field, '', 0, 1 );
+		$out = $this->render->enforce_readonly( $content, $field, '', 0, 1 );
+
+		// The signature is covered in test-value-lock.php.
+		return preg_replace( '/<input type="hidden" name="rfgf_lock[^>]*>$/', '', $out );
 	}
 
 	/**

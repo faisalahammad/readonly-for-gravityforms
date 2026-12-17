@@ -35,6 +35,7 @@ class RFGF_Loader {
 		require_once __DIR__ . '/class-rfgf-field-settings.php';
 		require_once __DIR__ . '/class-rfgf-tooltips.php';
 		require_once __DIR__ . '/class-rfgf-field-render.php';
+		require_once __DIR__ . '/class-rfgf-value-lock.php';
 		require_once __DIR__ . '/class-rfgf-assets.php';
 	}
 
@@ -46,7 +47,7 @@ class RFGF_Loader {
 	private function register_hooks() {
 		new RFGF_Field_Settings();
 		new RFGF_Tooltips();
-		new RFGF_Field_Render();
+		new RFGF_Value_Lock( new RFGF_Field_Render() );
 
 		$assets = new RFGF_Assets();
 		add_action( 'gform_enqueue_scripts', array( $assets, 'enqueue_frontend_style' ) );

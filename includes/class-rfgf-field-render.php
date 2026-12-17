@@ -56,16 +56,12 @@ class RFGF_Field_Render {
 	 * @param object $field    The field object.
 	 * @param mixed  $value    The field value (unused, required by GF hook signature).
 	 * @param int    $lead_id  The entry ID (unused, required by GF hook signature).
-	 * @param int    $form_id  The form ID (unused, required by GF hook signature).
+	 * @param int    $form_id  The form ID.
 	 *
 	 * @return string Modified content.
 	 */
 	public function enforce_readonly( $content, $field, $value, $lead_id, $form_id ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
-		if ( ! rgar( $field, 'gf_readonly_enable' ) ) {
-			return $content;
-		}
-
-		if ( ! in_array( $field->type, $this->supported_field_types, true ) ) {
+		if ( ! $this->is_lockable( $field ) ) {
 			return $content;
 		}
 
@@ -82,7 +78,43 @@ class RFGF_Field_Render {
 		$content = $this->process_select( $content );
 		$content = $this->process_checkbox_radio( $content );
 
-		return $content;
+		return $content . RFGF_Value_Lock::token_input( $form_id, $field->id, $this->hidden_pairs( $content, $field->id ) );
+	}
+
+	/**
+	 * Whether the read-only setting applies to a field.
+	 *
+	 * @param object $field The field object.
+	 *
+	 * @return bool
+	 */
+	public function is_lockable( $field ) {
+		return rgar( $field, 'gf_readonly_enable' ) && in_array( $field->type, $this->supported_field_types, true );
+	}
+
+	/**
+	 * Collect what the hidden inputs of a locked field will submit.
+	 *
+	 * @param string $content  The locked field content.
+	 * @param int    $field_id Field ID.
+	 *
+	 * @return array List of input name and value pairs.
+	 */
+	private function hidden_pairs( $content, $field_id ) {
+		preg_match_all( '/<input\b[^>]*>/i', $content, $inputs );
+
+		$pairs = array();
+		foreach ( $inputs[0] as $input ) {
+			$name = (string) $this->attribute_value( $input, 'name' );
+
+			if ( 'hidden' !== $this->attribute_value( $input, 'type' ) || ! preg_match( '/^input_' . (int) $field_id . '([._]\d+|_other)?(\[\])?$/', $name ) ) {
+				continue;
+			}
+
+			$pairs[] = array( $name, html_entity_decode( (string) $this->attribute_value( $input, 'value' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+		}
+
+		return $pairs;
 	}
 
 	/**
@@ -188,11 +220,12 @@ class RFGF_Field_Render {
 			$input = str_replace( '<input', '<input readonly', $input );
 		}
 
-		if ( $this->has_attribute( $input, 'disabled' ) ) {
+		if ( ! $this->has_attribute( $input, 'disabled' ) ) {
+			$input = str_replace( '<input', '<input disabled', $input );
+		} elseif ( '_other' !== substr( (string) $this->attribute_value( $input, 'name' ), -6 ) ) {
+			// Gravity Forms renders the "Other" text box disabled, but its value still has to be sent.
 			return $input;
 		}
-
-		$input = str_replace( '<input', '<input disabled', $input );
 
 		return $input . $this->hidden_input( $input, (string) $this->attribute_value( $input, 'value' ) );
 	}

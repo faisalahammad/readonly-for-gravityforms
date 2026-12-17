@@ -4,7 +4,7 @@ Donate link: https://buymeacoffee.com/faisalahammad
 Tags: gravity forms, readonly, field, forms, disabled field
 Requires at least: 6.8
 Tested up to: 7.2
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -56,9 +56,15 @@ Only if the field always has a value. Visitors cannot fill in a read-only field,
 3. This is how the 'Name' field will appear to users on the front end—uneditable and clearly marked as read-only.
 4. The 'Paragraph' field, when set to read-only, is also disabled on the front end, preventing any user input.
 
+== Upgrade Notice ==
+
+= 1.2.0 =
+The server now ignores changed values of read-only fields. Clear your page cache after updating.
+
 == Changelog ==
 
-= Unreleased =
+= 1.2.0 - December 17, 2026 =
+* Fix: the server now ignores changed values of read-only fields. Clear any page cache after updating. For fields filled by JavaScript, return false from the `readonly_for_gravityforms_verify_value` filter.
 * Fixed: admins can edit read-only values again on the entry edit screen.
 * Fixed: a read-only date picker no longer opens a calendar.
 * Fixed: a read-only List field no longer shows add and remove row buttons.

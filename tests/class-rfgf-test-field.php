@@ -32,6 +32,27 @@ class RFGF_Test_Field implements ArrayAccess {
 	public $entry_detail = false;
 
 	/**
+	 * Field ID.
+	 *
+	 * @var int
+	 */
+	public $id = 1;
+
+	/**
+	 * Number calculation setting.
+	 *
+	 * @var bool
+	 */
+	public $enableCalculation = false; // phpcs:ignore WordPress.NamingConventions.ValidVariableName
+
+	/**
+	 * Visibility setting.
+	 *
+	 * @var string
+	 */
+	public $visibility = 'visible';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $type    Field type.
