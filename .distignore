@@ -20,3 +20,4 @@ node_modules
 index.php
 includes/index.php
 .github
+.claude-drafts

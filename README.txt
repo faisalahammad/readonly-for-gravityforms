@@ -3,7 +3,7 @@ Contributors: faisalahammad, itsmhrahman
 Donate link: https://buymeacoffee.com/faisalahammad
 Tags: gravity forms, readonly, field, forms, disabled field
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.1.1
 Requires PHP: 7.4
 License: GPLv3 or later
@@ -57,6 +57,12 @@ Only if the field always has a value. Visitors cannot fill in a read-only field,
 4. The 'Paragraph' field, when set to read-only, is also disabled on the front end, preventing any user input.
 
 == Changelog ==
+
+= Unreleased =
+* Fixed: admins can edit read-only values again on the entry edit screen.
+* Fixed: a read-only date picker no longer opens a calendar.
+* Fixed: a read-only List field no longer shows add and remove row buttons.
+* Tested up to WordPress 7.2.
 
 = 1.1.1 - October 11, 2026 =
 * Fixed: the readonly attribute was never added to text inputs and textareas, because the gf_readonly class (or any attribute value containing "readonly" or "disabled") was mistaken for the attribute itself.

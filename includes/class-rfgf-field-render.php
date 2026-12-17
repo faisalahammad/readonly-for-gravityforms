@@ -69,6 +69,13 @@ class RFGF_Field_Render {
 			return $content;
 		}
 
+		// Admins must be able to correct a saved value.
+		if ( $field->is_entry_detail() ) {
+			return $content;
+		}
+
+		$content = $this->remove_field_controls( $content );
+
 		// Add readonly/disabled and class to the input/select/textarea in the field content.
 		$content = $this->process_input_types( $content );
 		$content = $this->process_textarea( $content );
@@ -76,6 +83,33 @@ class RFGF_Field_Render {
 		$content = $this->process_checkbox_radio( $content );
 
 		return $content;
+	}
+
+	/**
+	 * Remove the controls that would still change a locked field: the date picker (its init
+	 * classes and toggle button) and the List field's add/remove row buttons.
+	 *
+	 * @param string $content The field content.
+	 *
+	 * @return string Modified content.
+	 */
+	private function remove_field_controls( $content ) {
+		$content = preg_replace(
+			'/<(a|button)\b[^>]*class=["\'][^"\']*\b(?:add_list_item|delete_list_item|gform-datepicker-toggle)(?![\w-])[^>]*>.*?<\/\1>/is',
+			'',
+			$content
+		);
+
+		// Gravity Forms and jQuery UI attach a calendar to these classes.
+		return preg_replace_callback(
+			'/\bclass=(["\'])([^"\']*\bdatepicker\b[^"\']*)\1/i',
+			function ( $matches ) {
+				$classes = preg_split( '/\s+/', $matches[2], -1, PREG_SPLIT_NO_EMPTY );
+
+				return 'class=' . $matches[1] . implode( ' ', array_diff( $classes, array( 'datepicker', 'gform-datepicker' ) ) ) . $matches[1];
+			},
+			$content
+		);
 	}
 
 	/**
