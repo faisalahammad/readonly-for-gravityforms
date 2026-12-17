@@ -38,7 +38,10 @@ class Test_RFGF_Field_Render extends TestCase {
 	 * @return string
 	 */
 	private function render( $content, $field ) {
-		return $this->render->enforce_readonly( $content, $field, '', 0, 1 );
+		$out = $this->render->enforce_readonly( $content, $field, '', 0, 1 );
+
+		// The signature is covered in test-value-lock.php.
+		return preg_replace( '/<input type="hidden" name="rfgf_lock[^>]*>$/', '', $out );
 	}
 
 	/**
@@ -194,5 +197,44 @@ class Test_RFGF_Field_Render extends TestCase {
 
 		$out = $this->render( '<input type="text" value="a">', new RFGF_Test_Field( 'text' ) );
 		$this->assertStringNotContainsString( 'type="hidden"', $out );
+	}
+
+	/**
+	 * Admins can still edit read-only values on the entry screen.
+	 *
+	 * @return void
+	 */
+	public function test_entry_detail_is_not_locked() {
+		$field               = new RFGF_Test_Field( 'text' );
+		$field->entry_detail = true;
+		$html                = '<input name="input_1" type="text" value="a">';
+		$this->assertSame( $html, $this->render( $html, $field ) );
+	}
+
+	/**
+	 * A locked date picker gets no calendar: no init classes and no toggle button.
+	 *
+	 * @return void
+	 */
+	public function test_date_picker_is_not_initialised() {
+		$html = "<input name='input_11' type='text' value='12/17/2026' class='datepicker gform-datepicker mdy datepicker_with_icon'><button type='button' class='gform-datepicker-toggle accCalendar'><span></span></button>";
+		$out  = $this->render( $html, new RFGF_Test_Field( 'date' ) );
+
+		$this->assertStringContainsString( 'class="mdy datepicker_with_icon gf_readonly"', $out );
+		$this->assertStringNotContainsString( '<button', $out );
+	}
+
+	/**
+	 * A locked list has no add or remove row controls, in either markup style.
+	 *
+	 * @return void
+	 */
+	public function test_list_row_controls_are_removed() {
+		$html = "<input type='text' name='input_16[]' value='x'><button type='button' class='add_list_item ' onclick='gformAddListItem(this, 0)'>Add</button><a href='javascript:void(0);' class='delete_list_item' onclick='gformDeleteListItem(this, 0)'><img src='d.png' /></a>";
+		$out  = $this->render( $html, new RFGF_Test_Field( 'list' ) );
+
+		$this->assertStringNotContainsString( 'add_list_item', $out );
+		$this->assertStringNotContainsString( 'delete_list_item', $out );
+		$this->assertStringContainsString( 'name="input_16[]" value="x"', $out );
 	}
 }

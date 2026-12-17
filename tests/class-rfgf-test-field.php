@@ -25,6 +25,34 @@ class RFGF_Test_Field implements ArrayAccess {
 	public $gf_readonly_enable;
 
 	/**
+	 * Whether the field is on the entry detail screen.
+	 *
+	 * @var bool
+	 */
+	public $entry_detail = false;
+
+	/**
+	 * Field ID.
+	 *
+	 * @var int
+	 */
+	public $id = 1;
+
+	/**
+	 * Number calculation setting.
+	 *
+	 * @var bool
+	 */
+	public $enableCalculation = false; // phpcs:ignore WordPress.NamingConventions.ValidVariableName
+
+	/**
+	 * Visibility setting.
+	 *
+	 * @var string
+	 */
+	public $visibility = 'visible';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $type    Field type.
@@ -33,6 +61,15 @@ class RFGF_Test_Field implements ArrayAccess {
 	public function __construct( $type, $enabled = true ) {
 		$this->type               = $type;
 		$this->gf_readonly_enable = $enabled;
+	}
+
+	/**
+	 * Stand-in for GF_Field::is_entry_detail().
+	 *
+	 * @return bool
+	 */
+	public function is_entry_detail() {
+		return $this->entry_detail;
 	}
 
 	/**

@@ -26,6 +26,7 @@ readonly-for-gravityforms/
 │   ├── class-rfgf-field-settings.php # gform_field_standard_settings — admin field-settings checkbox UI
 │   ├── class-rfgf-tooltips.php       # gform_tooltips registration
 │   ├── class-rfgf-field-render.php   # gform_field_content — readonly enforcement logic
+│   ├── class-rfgf-value-lock.php     # server-side check: signed values replace posted ones
 │   └── class-rfgf-assets.php         # Admin CSS/JS enqueue, gated by is-GF-admin-page check
 ├── assets/
 │   ├── css/
@@ -51,6 +52,8 @@ size/complexity warrants.
 | `gform_field_standard_settings` | Injects "Make this field read-only" checkbox in field editor | `RFGF_Field_Settings` |
 | `gform_tooltips` | Adds tooltip text for the readonly setting | `RFGF_Tooltips` |
 | `gform_field_content` | Renders the field as readonly (disabled/locked) when the setting is on, plus a hidden input copy of the value so it still submits | `RFGF_Field_Render` |
+| `gform_pre_process` | Replaces posted read-only values with the signed values from render (web form submissions only; `readonly_for_gravityforms_verify_value` opts a field out) | `RFGF_Value_Lock` |
+| `gform_field_validation` | Rejects a read-only field whose signature is missing or wrong | `RFGF_Value_Lock` |
 | `gform_enqueue_scripts` | Loads shared frontend style, only for forms with a read-only field | `RFGF_Assets` |
 | `admin_enqueue_scripts` | Loads admin CSS/JS, gated to Gravity Forms admin pages only | `RFGF_Assets` |
 
@@ -144,5 +147,5 @@ frontend renders, confirm value still submits) is the primary safety net.
 ---
 
 ## Current Status
-v1.1.1 release prep. PHPUnit unit tests added. See README.txt
+v1.2.0 released. PHPUnit unit tests added. See README.txt
 changelog for version history.
